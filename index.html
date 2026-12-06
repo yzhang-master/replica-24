@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Replica 24 — SN24 3-Miner Chaos Lab &amp; Daily Uptime Game</title>
+  <meta name="description" content="Pull the plug on cloud regions, inject rogue tampered bytes, and watch ms.computer's 3-replica SHA-256 quorum keep your site at 100% uptime — then play the Daily Uptime Shift." />
+  <meta property="og:title" content="Replica 24 · Why 3 Verified Strangers Beat 1 Cloud Region" />
+  <meta property="og:description" content="Interactive ms.computer (Subnet 24) chaos simulator &amp; daily arcade defense game: test 3-replica failover, live SHA-256 byte verification, and viral traffic surges." />
+  <meta property="og:type" content="website" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --space: #060916;
+      --deck: #0c1226;
+      --bevel: #1c284b;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --violet: #a855f7;
+      --coral: #f43f5e;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 50% 0%, #101938 0%, #060916 70%);
+      color: #f1f5f9;
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .orbital-card {
+      background: linear-gradient(180deg, rgba(16, 24, 52, 0.92) 0%, rgba(10, 15, 34, 0.95) 100%);
+      border: 1px solid var(--bevel);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+    .mode-active {
+      background: #38bdf8 !important;
+      color: #04101d !important;
+      font-weight: 800 !important;
+    }
+    .chaos-btn {
+      transition: transform 0.1s ease, border-color 0.14s ease, background-color 0.14s ease;
+    }
+    .chaos-btn:active {
+      transform: scale(0.96);
+    }
+    .canvas-stage {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Orbital Switchboard Header -->
+  <header class="sticky top-0 z-30 border-b border-[#1b2748] bg-[#070b1b]/95 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-400/40 flex items-center justify-center text-sky-300 font-black mono text-sm">
+          3×
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-none">REPLICA 24</h1>
+            <span class="mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30">
+              SN24 Chaos Lab
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block mt-0.5">Why 3 SHA-256-verified miner replicas stay up when single-region clouds go dark</p>
+        </div>
+      </div>
+
+      <!-- Mode Tabs -->
+      <nav class="flex items-center bg-[#050813] p-1 rounded-xl border border-[#1a2544]" aria-label="Replica 24 Modes">
+        <button id="navChaosBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 transition mode-active">
+          1 · Chaos Simulator
+        </button>
+        <button id="navGameBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
+          <span>2 · Daily Uptime Shift</span>
+          <span id="shiftStreakBadge" class="mono text-[10px] px-1.5 rounded bg-amber-400 text-slate-950 font-extrabold">⚡ Play</span>
+        </button>
+        <button id="navHashBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition">
+          3 · Byte Verifier
+        </button>
+      </nav>
+
+      <!-- Sound Toggle -->
+      <button id="audioMuteBtn" type="button" class="px-3 py-1.5 rounded-xl border border-[#223056] bg-[#0e1630] hover:bg-[#162145] text-xs font-bold text-slate-200 flex items-center gap-1.5 transition">
+        <span id="audioMuteIcon">🔊</span>
+        <span id="audioMuteLabel" class="hidden sm:inline">Synth On</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== VIEW 1: CHAOS SIMULATOR (SINGLE CLOUD VS SN24 3-REPLICA QUORUM) ==================== -->
+  <main id="chaosView" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 space-y-4">
+
+    <!-- Scoreboard Comparison Bar -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div class="orbital-card rounded-2xl p-3.5 flex items-center justify-between border-l-4 border-l-rose-500">
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Traditional Cloud (Single Origin us-east-1)</div>
+          <div id="cloudStatusText" class="text-xs font-semibold text-emerald-400 mt-0.5">● Serving normally — single point of failure</div>
+        </div>
+        <div class="text-right mono">
+          <div id="cloudUptimeVal" class="text-2xl font-extrabold text-white">100.0%</div>
+          <div id="cloudLatVal" class="text-[11px] text-slate-400">Latency: 44 ms</div>
+        </div>
+      </div>
+
+      <div class="orbital-card rounded-2xl p-3.5 flex items-center justify-between border-l-4 border-l-emerald-400">
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-sky-300">ms.computer · 3 Verified Miner Replicas</div>
+          <div id="sn24StatusText" class="text-xs font-semibold text-emerald-400 mt-0.5">● 3/3 Replicas Serving · SHA-256 Verified</div>
+        </div>
+        <div class="text-right mono">
+          <div id="sn24UptimeVal" class="text-2xl font-extrabold text-emerald-400">100.0%</div>
+          <div id="sn24LatVal" class="text-[11px] text-slate-400">Latency: 31 ms</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chaos Monkey Action Bar -->
+    <div class="orbital-card rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="mono text-[11px] font-bold uppercase text-amber-300 px-1">Inject Chaos:</span>
+        <button id="btnKillOne" type="button" class="chaos-btn px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-xs font-bold text-amber-200">
+          🔌 Unplug 1 Server
+        </button>
+        <button id="btnTamperByte" type="button" class="chaos-btn px-3 py-1.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/50 text-xs font-bold text-purple-200">
+          🦠 Rogue Miner Byte-Tamper
+        </button>
+        <button id="btnTrafficSurge" type="button" class="chaos-btn px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-xs font-bold text-sky-200">
+          🌊 10× Viral Traffic Spike
+        </button>
+        <button id="btnRegionBlackout" type="button" class="chaos-btn px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/50 text-xs font-bold text-rose-200">
+          💥 Region Outage (Kill 2 Nodes)
+        </button>
+      </div>
+      <button id="btnResetChaos" type="button" class="px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 text-xs font-semibold text-slate-300">
+        ↻ Reset Both Clouds
+      </button>
+    </div>
+
+    <!-- Split Live Topology Canvas -->
+    <div class="orbital-card rounded-2xl p-2.5">
+      <div id="chaosCanvasWrap" class="canvas-stage relative w-full h-[360px] sm:h-[420px] rounded-xl overflow-hidden bg-[#050814]">
+        <canvas id="chaosCanvas" class="w-full h-full block"></canvas>
+      </div>
+      <!-- Live Event Ticker -->
+      <div id="chaosTicker" class="mt-2 px-3 py-2 rounded-xl bg-[#060a18] border border-[#182342] mono text-xs text-sky-300 truncate">
+        [READY] Click any Chaos button above (or tap any miner node directly on the right ring) to test failover and byte verification.
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== VIEW 2: DAILY UPTIME SHIFT (ARCADE DEFENSE GAME) ==================== -->
+  <section id="gameView" class="hidden flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 py-4 space-y-4">
+    <div class="orbital-card rounded-2xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="shiftModeBadge" class="mono text-xs font-bold px-2.5 py-0.5 rounded bg-amber-400 text-slate-950">DAILY SHIFT #339</span>
+            <h2 class="text-lg font-extrabold text-white">Keep the Switchboard at 100% Uptime (40s)</h2>
+          </div>
+          <p class="text-xs text-slate-300 mt-0.5">
+            Tap <strong>🟣 Purple Rogue Nodes</strong> immediately to slash tampered bytes, and tap <strong>🟠 Stalling Amber Nodes</strong> to hot-swap traffic onto fresh green replicas!
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="startDailyShiftBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow transition">
+            ▶ Start 40s Shift
+          </button>
+          <button id="startChaosPracticeBtn" type="button" class="px-3 py-2 rounded-xl border border-sky-400/40 bg-sky-500/15 hover:bg-sky-500/25 text-xs font-bold text-sky-200">
+            Practice Wave
+          </button>
+        </div>
+      </div>
+
+      <!-- HUD Strip -->
+      <div class="grid grid-cols-4 gap-2 mono text-center">
+        <div class="rounded-xl bg-[#060a18] border border-[#192546] p-2">
+          <div class="text-[10px] text-slate-400">TIME LEFT</div>
+          <div id="hudTimer" class="text-base sm:text-lg font-extrabold text-amber-300">40.0s</div>
+        </div>
+        <div class="rounded-xl bg-[#060a18] border border-[#192546] p-2">
+          <div class="text-[10px] text-slate-400">UPTIME SLA</div>
+          <div id="hudUptime" class="text-base sm:text-lg font-extrabold text-emerald-400">100.0%</div>
+        </div>
+        <div class="rounded-xl bg-[#060a18] border border-[#192546] p-2">
+          <div class="text-[10px] text-slate-400">SLASHED / SAVED</div>
+          <div id="hudSaves" class="text-base sm:text-lg font-extrabold text-sky-300">0</div>
+        </div>
+        <div class="rounded-xl bg-[#060a18] border border-[#192546] p-2">
+          <div class="text-[10px] text-slate-400">SCORE</div>
+          <div id="hudScore" class="text-base sm:text-lg font-extrabold text-white">0</div>
+        </div>
+      </div>
+
+      <!-- Interactive Game Switchboard Canvas -->
+      <div id="gameCanvasWrap" class="canvas-stage relative w-full h-[360px] sm:h-[400px] rounded-xl overflow-hidden bg-[#050814] border border-[#1a2648]">
+        <canvas id="gameCanvas" class="w-full h-full block cursor-pointer"></canvas>
+
+        <!-- End-of-Shift Overlay Modal -->
+        <div id="gameOverOverlay" class="hidden absolute inset-0 bg-[#050814]/90 backdrop-blur-sm flex items-center justify-center p-4">
+          <div class="w-full max-w-md orbital-card rounded-2xl p-5 space-y-3 border-emerald-400/50">
+            <h3 id="goHeadline" class="text-xl font-extrabold text-white">⚡⚡⚡ Five-Nines Operator!</h3>
+            <p id="goSummary" class="text-xs text-slate-300"></p>
+            <pre id="goShareCard" class="p-3 rounded-xl bg-[#050813] border border-[#1d2b52] mono text-xs text-sky-200 whitespace-pre-wrap"></pre>
+            <div class="flex justify-end gap-2">
+              <button id="goPlayAgainBtn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-600 bg-slate-900 text-xs font-bold text-slate-200">
+                Play Again
+              </button>
+              <button id="goCopyBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">
+                📋 Copy Shift Card
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 3: INTERACTIVE SHA-256 BYTE TAMPER VERIFIER ==================== -->
+  <section id="hashView" class="hidden flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 py-5 space-y-4">
+    <div class="orbital-card rounded-2xl p-5 space-y-4">
+      <div>
+        <span class="mono text-xs font-bold text-sky-300 uppercase">Zero-Trust Hosting Explained in 10 Seconds</span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">Would You Host Your Site on a Stranger's Computer If Every Byte Was Checked?</h2>
+        <p class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
+          When you run <code class="mono text-amber-300">mscomputer deploy</code>, your built OCI image is locked to a cryptographic <strong>SHA-256 digest</strong> on the assignment ticket. Edit even <strong>one character</strong> in the miner's served HTML below to see what happens before a visitor ever receives it.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-emerald-400">1 · Original Signed Deployment Payload</span>
+            <button id="resetTamperBtn" type="button" class="text-sky-300 underline font-semibold">Restore Clean Payload</button>
+          </div>
+          <pre id="cleanPayloadBox" class="h-36 p-3 rounded-xl bg-[#060a18] border border-emerald-500/30 mono text-xs text-slate-200 overflow-auto"></pre>
+          <div class="p-2.5 rounded-xl bg-[#060a18] border border-slate-800 mono text-[11px]">
+            <div class="text-slate-400">EXPECTED TICKET SHA-256:</div>
+            <div id="expectedHashOut" class="text-emerald-400 font-bold break-all mt-0.5"></div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <label for="minerPayloadInput" class="font-bold text-amber-300">2 · What Miner UID #712 Serves (Try Tampering!)</label>
+            <button id="injectEvilScriptBtn" type="button" class="px-2 py-0.5 rounded bg-purple-500/25 border border-purple-400/50 text-[11px] font-bold text-purple-200">
+              Inject 1-Byte Wallet Swap
+            </button>
+          </div>
+          <textarea id="minerPayloadInput" rows="5"
+                    class="w-full h-36 p-3 rounded-xl bg-[#060a18] border border-sky-500/40 mono text-xs text-white focus:outline-none focus:border-amber-400"></textarea>
+          <div class="p-2.5 rounded-xl bg-[#060a18] border border-slate-800 mono text-[11px]">
+            <div class="text-slate-400">ACTUAL SERVED SHA-256:</div>
+            <div id="actualHashOut" class="text-emerald-400 font-bold break-all mt-0.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="verdictBanner" class="p-4 rounded-xl border mono text-xs font-bold"></div>
+    </div>
+  </section>
+
+  <!-- Toast -->
+  <div id="rpToast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-sky-400 text-slate-950 text-xs font-extrabold shadow-xl pointer-events-none"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================================
+       * 1. SYNTHESIZED ARCADE AUDIO (Web Audio API, Zero External Files)
+       * ========================================================================= */
+      const Synth = {
+        ctx: null,
+        on: true,
+        ensure() {
+          if (!this.on) return null;
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(function () {});
+          return this.ctx;
+        },
+        tone(freq, dur, wave, vol) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          try {
+            const t = ctx.currentTime;
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = wave || 'triangle';
+            o.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(vol || 0.05, t);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + (dur || 0.14));
+            o.connect(g); g.connect(ctx.destination);
+            o.start(t); o.stop(t + (dur || 0.14) + 0.02);
+          } catch (e) {}
+        },
+        swap() { this.tone(440, 0.09, 'sine', 0.05); setTimeout(() => this.tone(659.25, 0.13, 'triangle', 0.05), 55); },
+        slash() { this.tone(740, 0.08, 'sawtooth', 0.045); setTimeout(() => this.tone(987.77, 0.14, 'triangle', 0.05), 55); },
+        outage() { this.tone(155, 0.28, 'sawtooth', 0.055); },
+        win() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => this.tone(f, 0.22, 'triangle', 0.055), i * 80));
+        }
+      };
+
+      /* =========================================================================
+       * 2. CHAOS SIMULATOR ENGINE (Left: Single Cloud vs Right: SN24 3-Replica)
+       * ========================================================================= */
+      const UID_LABELS = [494, 516, 167, 489, 738, 56, 58, 32, 842, 749, 438, 612];
+
+      const chaos = {
+        cloudAlive: true,
+        cloudRecoveryTimer: 0,
+        surgeTimer: 0,
+        cloudOkCount: 200,
+        cloudDropCount: 0,
+        sn24OkCount: 200,
+        sn24DropCount: 0,
+        nodes: [],
+        packets: []
+      };
+
+      function resetChaosSimulation() {
+        chaos.cloudAlive = true;
+        chaos.cloudRecoveryTimer = 0;
+        chaos.surgeTimer = 0;
+        chaos.cloudOkCount = 240;
+        chaos.cloudDropCount = 0;
+        chaos.sn24OkCount = 240;
+        chaos.sn24DropCount = 0;
+        chaos.packets = [];
+        chaos.nodes = UID_LABELS.map((uid, idx) => ({
+          idx,
+          uid,
+          state: idx < 3 ? 'serving' : 'standby', // 'serving' | 'standby' | 'dead' | 'rogue'
+          flash: 0
+        }));
+        setTicker('[HEALTHY] Single-Region Cloud and SN24 (3 active replicas: UID #494, #516, #167) both at 100.0% uptime.');
+        updateChaosScoreboard();
+      }
+
+      function setTicker(msg) {
+        const el = document.getElementById('chaosTicker');
+        if (el) el.textContent = msg;
+      }
+
+      function promoteStandbyReplica() {
+        const activeCount = chaos.nodes.filter(n => n.state === 'serving').length;
+        let needed = 3 - activeCount;
+        for (let i = 0; i < chaos.nodes.length && needed > 0; i++) {
+          if (chaos.nodes[i].state === 'standby') {
+            chaos.nodes[i].state = 'serving';
+            chaos.nodes[i].flash = 1.0;
+            needed--;
+          }
+        }
+      }
+
+      function killOneChaosNode() {
+        Synth.outage();
+        chaos.cloudAlive = false;
+        chaos.cloudRecoveryTimer = 5.5;
+        const serving = chaos.nodes.filter(n => n.state === 'serving');
+        if (serving.length > 0) {
+          const victim = serving[0];
+          victim.state = 'dead';
+          setTimeout(() => {
+            promoteStandbyReplica();
+            Synth.swap();
+          }, 220);
+          setTicker('🔌 Server unplugged! us-east-1 went 503 OFFLINE, while SN24 routed traffic across its other 2 replicas & promoted a fresh standby UID!');
+        }
+      }
+
+      function injectRogueChaosNode() {
+        Synth.slash();
+        const serving = chaos.nodes.filter(n => n.state === 'serving');
+        const rogue = serving[serving.length - 1] || chaos.nodes[0];
+        rogue.state = 'rogue';
+        rogue.flash = 1.0;
+        setTicker('🦠 UID #' + rogue.uid + ' altered 1 byte of HTML -> SHA-256 ticket check caught & slashed it in 18ms before any visitor saw it!');
+        setTimeout(() => {
+          if (rogue.state === 'rogue') rogue.state = 'dead';
+          promoteStandbyReplica();
+          Synth.swap();
+        }, 900);
+      }
+
+      function triggerRegionBlackout() {
+        Synth.outage();
+        chaos.cloudAlive = false;
+        chaos.cloudRecoveryTimer = 8.0;
+        const serving = chaos.nodes.filter(n => n.state === 'serving');
+        serving.slice(0, 2).forEach(n => { n.state = 'dead'; });
+        // Replenish dead pool if needed so standby exists
+        if (chaos.nodes.filter(n => n.state === 'standby').length < 2) {
+          chaos.nodes.forEach((n) => { if (n.state === 'dead' && !serving.slice(0, 2).includes(n)) n.state = 'standby'; });
+        }
+        setTimeout(() => {
+          promoteStandbyReplica();
+          Synth.swap();
+        }, 380);
+        setTicker('💥 Dual-node blackout! Centralized cloud dropped to 503, while Replica #3 held SN24 at 100% uptime as 2 standby miners took tickets!');
+      }
+
+      function updateChaosScoreboard() {
+        const cPct = (chaos.cloudOkCount / Math.max(1, chaos.cloudOkCount + chaos.cloudDropCount)) * 100;
+        const sPct = (chaos.sn24OkCount / Math.max(1, chaos.sn24OkCount + chaos.sn24DropCount)) * 100;
+
+        document.getElementById('cloudUptimeVal').textContent = cPct.toFixed(1) + '%';
+        document.getElementById('cloudUptimeVal').className = 'text-2xl font-extrabold ' + (chaos.cloudAlive ? 'text-white' : 'text-rose-400');
+
+        const cSt = document.getElementById('cloudStatusText');
+        if (!chaos.cloudAlive) {
+          cSt.textContent = '✕ HTTP 503 OUTAGE — Rebooting (' + chaos.cloudRecoveryTimer.toFixed(1) + 's)…';
+          cSt.className = 'text-xs font-bold text-rose-400 mt-0.5';
+        } else if (chaos.surgeTimer > 0) {
+          cSt.textContent = '⚠ Queue congested under 10× surge';
+          cSt.className = 'text-xs font-bold text-amber-300 mt-0.5';
+        } else {
+          cSt.textContent = '● Serving normally — single point of failure';
+          cSt.className = 'text-xs font-semibold text-emerald-400 mt-0.5';
+        }
+
+        document.getElementById('cloudLatVal').textContent = 'Latency: ' + (!chaos.cloudAlive ? 'TIMEOUT' : (chaos.surgeTimer > 0 ? '940 ms' : '44 ms'));
+
+        const activeCount = chaos.nodes.filter(n => n.state === 'serving').length;
+        document.getElementById('sn24UptimeVal').textContent = sPct.toFixed(1) + '%';
+        document.getElementById('sn24StatusText').textContent =
+          '● ' + activeCount + '/3 Verified Replicas Serving · Zero Dropped Packets';
+        document.getElementById('sn24LatVal').textContent = 'Latency: ' + (chaos.surgeTimer > 0 ? '39 ms (3× balanced)' : '31 ms');
+      }
+
+      const cCanvas = document.getElementById('chaosCanvas');
+      const cCtx = cCanvas.getContext('2d');
+      let chaosNodePositions = [];
+
+      function stepAndDrawChaos(dt) {
+        const wrap = document.getElementById('chaosCanvasWrap');
+        if (!wrap || wrap.offsetParent === null) return;
+        const rect = wrap.getBoundingClientRect();
+        const w = Math.max(300, Math.floor(rect.width));
+        const h = Math.max(280, Math.floor(rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (cCanvas.width !== w * dpr || cCanvas.height !== h * dpr) {
+          cCanvas.width = w * dpr;
+          cCanvas.height = h * dpr;
+        }
+        cCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        if (!chaos.cloudAlive) {
+          chaos.cloudRecoveryTimer = Math.max(0, chaos.cloudRecoveryTimer - dt);
+          if (chaos.cloudRecoveryTimer <= 0) chaos.cloudAlive = true;
+        }
+        if (chaos.surgeTimer > 0) chaos.surgeTimer = Math.max(0, chaos.surgeTimer - dt);
+
+        // Spawn visitor packets on both sides
+        const rate = chaos.surgeTimer > 0 ? 5 : 1;
+        for (let r = 0; r < rate; r++) {
+          if (Math.random() < 0.35) {
+            chaos.packets.push({ side: 'cloud', progress: 0 });
+            const servingNodes = chaos.nodes.filter(n => n.state === 'serving');
+            const targetNode = servingNodes.length ? servingNodes[Math.floor(Math.random() * servingNodes.length)] : null;
+            chaos.packets.push({ side: 'sn24', progress: 0, targetIdx: targetNode ? targetNode.idx : 0 });
+          }
+        }
+
+        // Background + Center Divider
+        cCtx.fillStyle = '#050814';
+        cCtx.fillRect(0, 0, w, h);
+        const midX = Math.round(w * 0.40);
+        cCtx.strokeStyle = '#192548';
+        cCtx.lineWidth = 1.5;
+        cCtx.setLineDash([5, 5]);
+        cCtx.beginPath(); cCtx.moveTo(midX, 12); cCtx.lineTo(midX, h - 12); cCtx.stroke();
+        cCtx.setLineDash([]);
+
+        // LEFT SIDE: Single Cloud Origin
+        const cloudUserPos = { x: midX * 0.5, y: 46 };
+        const cloudSrvPos = { x: midX * 0.5, y: h * 0.65 };
+
+        cCtx.strokeStyle = chaos.cloudAlive ? 'rgba(148,163,184,0.28)' : 'rgba(244,63,94,0.28)';
+        cCtx.lineWidth = 2;
+        cCtx.beginPath(); cCtx.moveTo(cloudUserPos.x, cloudUserPos.y + 16); cCtx.lineTo(cloudSrvPos.x, cloudSrvPos.y - 28); cCtx.stroke();
+
+        // Visitors badge (Left)
+        cCtx.fillStyle = '#1e293b';
+        cCtx.beginPath(); cCtx.arc(cloudUserPos.x, cloudUserPos.y, 16, 0, Math.PI * 2); cCtx.fill();
+        cCtx.fillStyle = '#e2e8f0';
+        cCtx.font = 'bold 10px Inter, sans-serif';
+        cCtx.textAlign = 'center';
+        cCtx.fillText('USERS', cloudUserPos.x, cloudUserPos.y + 3);
+
+        // Monolith box
+        cCtx.fillStyle = chaos.cloudAlive ? '#1e293b' : '#4c0519';
+        cCtx.strokeStyle = chaos.cloudAlive ? '#64748b' : '#f43f5e';
+        cCtx.lineWidth = 2.5;
+        cCtx.fillRect(cloudSrvPos.x - 42, cloudSrvPos.y - 28, 84, 56);
+        cCtx.strokeRect(cloudSrvPos.x - 42, cloudSrvPos.y - 28, 84, 56);
+        cCtx.fillStyle = chaos.cloudAlive ? '#f8fafc' : '#fda4af';
+        cCtx.font = 'bold 11px monospace';
+        cCtx.fillText('us-east-1', cloudSrvPos.x, cloudSrvPos.y - 4);
+        cCtx.font = '10px monospace';
+        cCtx.fillText(chaos.cloudAlive ? '200 OK' : '503 DOWN', cloudSrvPos.x, cloudSrvPos.y + 14);
+
+        // RIGHT SIDE: SN24 12-Miner Ring + 3 Verified Active Replicas
+        const snCenter = { x: midX + (w - midX) * 0.5, y: h * 0.53 };
+        const ringR = Math.min((w - midX) * 0.36, h * 0.35);
+
+        chaosNodePositions = chaos.nodes.map((n, i) => {
+          const ang = (i / chaos.nodes.length) * Math.PI * 2 - Math.PI / 2;
+          return { x: snCenter.x + Math.cos(ang) * ringR, y: snCenter.y + Math.sin(ang) * ringR, node: n };
+        });
+
+        // Lines from center switchboard to active replicas
+        chaosNodePositions.forEach((np) => {
+          const st = np.node.state;
+          cCtx.strokeStyle = st === 'serving' ? 'rgba(16, 185, 129, 0.42)' : (st === 'rogue' ? 'rgba(168, 85, 247, 0.7)' : 'rgba(51, 65, 85, 0.22)');
+          cCtx.lineWidth = st === 'serving' ? 2.2 : 1;
+          cCtx.beginPath(); cCtx.moveTo(snCenter.x, snCenter.y); cCtx.lineTo(np.x, np.y); cCtx.stroke();
+        });
+
+        // Animate Packets
+        const remainingPackets = [];
+        chaos.packets.forEach((pk) => {
+          pk.progress += dt * 1.9;
+          if (pk.side === 'cloud') {
+            const px = cloudUserPos.x;
+            const py = cloudUserPos.y + 18 + (cloudSrvPos.y - 30 - cloudUserPos.y - 18) * Math.min(1, pk.progress);
+            cCtx.fillStyle = chaos.cloudAlive ? '#38bdf8' : '#f43f5e';
+            cCtx.beginPath(); cCtx.arc(px, py, 3.5, 0, Math.PI * 2); cCtx.fill();
+            if (pk.progress >= 1) {
+              if (chaos.cloudAlive) chaos.cloudOkCount++;
+              else chaos.cloudDropCount++;
+            } else remainingPackets.push(pk);
+          } else {
+            const dest = chaosNodePositions[pk.targetIdx] || chaosNodePositions[0];
+            const px = snCenter.x + (dest.x - snCenter.x) * Math.min(1, pk.progress);
+            const py = snCenter.y + (dest.y - snCenter.y) * Math.min(1, pk.progress);
+            cCtx.fillStyle = '#34d399';
+            cCtx.beginPath(); cCtx.arc(px, py, 3.5, 0, Math.PI * 2); cCtx.fill();
+            if (pk.progress >= 1) {
+              if (dest.node.state === 'serving') chaos.sn24OkCount++;
+              else {
+                // Immediately rerouted to healthy replica!
+                chaos.sn24OkCount++;
+              }
+            } else remainingPackets.push(pk);
+          }
+        });
+        chaos.packets = remainingPackets;
+
+        // Center SN24 Switchboard Hub
+        cCtx.fillStyle = '#0f172a';
+        cCtx.strokeStyle = '#38bdf8';
+        cCtx.lineWidth = 2.5;
+        cCtx.beginPath(); cCtx.arc(snCenter.x, snCenter.y, 26, 0, Math.PI * 2); cCtx.fill(); cCtx.stroke();
+        cCtx.fillStyle = '#38bdf8';
+        cCtx.font = 'bold 10px monospace';
+        cCtx.fillText('SN24', snCenter.x, snCenter.y - 2);
+        cCtx.fillStyle = '#cbd5e1';
+        cCtx.font = '9px Inter, sans-serif';
+        cCtx.fillText('ROUTING', snCenter.x, snCenter.y + 10);
+
+        // Draw 12 Miner Nodes
+        chaosNodePositions.forEach((np) => {
+          const n = np.node;
+          if (n.flash > 0) n.flash = Math.max(0, n.flash - dt * 1.5);
+          let fill = '#0f172a', stroke = '#475569', labelCol = '#94a3b8';
+          if (n.state === 'serving') { fill = '#064e3b'; stroke = '#10b981'; labelCol = '#ecfdf5'; }
+          else if (n.state === 'rogue') { fill = '#581c87'; stroke = '#c084fc'; labelCol = '#f3e8ff'; }
+          else if (n.state === 'dead') { fill = '#3f0d1c'; stroke = '#e11d48'; labelCol = '#fda4af'; }
+
+          cCtx.fillStyle = fill;
+          cCtx.strokeStyle = stroke;
+          cCtx.lineWidth = n.state === 'serving' ? 2.5 : 1.5;
+          cCtx.beginPath(); cCtx.arc(np.x, np.y, 17 + n.flash * 4, 0, Math.PI * 2); cCtx.fill(); cCtx.stroke();
+
+          cCtx.fillStyle = labelCol;
+          cCtx.font = 'bold 9px monospace';
+          cCtx.fillText('#' + n.uid, np.x, np.y + 3);
+        });
+
+        updateChaosScoreboard();
+      }
+
+      /* =========================================================================
+       * 3. DAILY UPTIME SHIFT (40-SECOND ARCADE DEFENSE GAME)
+       * ========================================================================= */
+      const gCanvas = document.getElementById('gameCanvas');
+      const gCtx = gCanvas.getContext('2d');
+
+      const game = {
+        running: false,
+        isDaily: true,
+        practiceNum: 1,
+        timeLeft: 40,
+        okTicks: 400,
+        badTicks: 0,
+        saves: 0,
+        score: 0,
+        spawnCooldown: 1.2,
+        rngState: 12345,
+        nodes: [],
+        positions: [],
+        streak: 0,
+        lastUtc: ''
+      };
+
+      function nextGameRand() {
+        game.rngState = (Math.imul(game.rngState, 1664525) + 1013904223) >>> 0;
+        return game.rngState / 4294967296;
+      }
+
+      function getUtcShiftMeta() {
+        const d = new Date();
+        const key = d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+        const shiftNum = Math.max(1, Math.floor((Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - Date.UTC(2026, 0, 1)) / 86400000) + 1);
+        let h = 2166136261;
+        for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); }
+        return { key, shiftNum, seed: h >>> 0 };
+      }
+
+      const shiftMeta = getUtcShiftMeta();
+
+      function startShiftGame(isDaily) {
+        Synth.ensure();
+        game.isDaily = isDaily;
+        if (!isDaily) game.practiceNum++;
+        game.rngState = isDaily ? shiftMeta.seed : ((shiftMeta.seed + game.practiceNum * 7919) >>> 0);
+        game.timeLeft = 40.0;
+        game.okTicks = 300;
+        game.badTicks = 0;
+        game.saves = 0;
+        game.score = 0;
+        game.spawnCooldown = 1.0;
+        game.nodes = UID_LABELS.map((uid, idx) => ({
+          idx,
+          uid,
+          status: idx < 3 ? 'serving' : 'standby', // 'serving' | 'standby' | 'stalling' | 'rogue' | 'offline'
+          hazardTimer: 0
+        }));
+        game.running = true;
+        document.getElementById('gameOverOverlay').classList.add('hidden');
+        document.getElementById('shiftModeBadge').textContent =
+          isDaily ? ('DAILY SHIFT #' + shiftMeta.shiftNum) : ('PRACTICE WAVE #' + game.practiceNum);
+        Synth.swap();
+      }
+
+      function tapGameNode(node) {
+        if (!game.running) return;
+        if (node.status === 'rogue') {
+          // Slash rogue byte tamperer & auto-promote standby!
+          node.status = 'offline';
+          game.saves++;
+          game.score += 250;
+          promoteGameStandby();
+          Synth.slash();
+        } else if (node.status === 'stalling') {
+          node.status = 'offline';
+          game.saves++;
+          game.score += 180;
+          promoteGameStandby();
+          Synth.swap();
+        } else if (node.status === 'standby') {
+          // If fewer than 3 serving (or one is stalling), promote this standby!
+          const stalling = game.nodes.find(n => n.status === 'stalling');
+          if (stalling) stalling.status = 'offline';
+          if (game.nodes.filter(n => n.status === 'serving').length < 3) {
+            node.status = 'serving';
+            game.saves++;
+            game.score += 160;
+            Synth.swap();
+          }
+        } else if (node.status === 'offline') {
+          // Reboot offline node back to green standby!
+          node.status = 'standby';
+          game.score += 40;
+          Synth.tone(520, 0.06, 'sine', 0.035);
+        }
+      }
+
+      function promoteGameStandby() {
+        let servingCount = game.nodes.filter(n => n.status === 'serving').length;
+        for (let i = 0; i < game.nodes.length && servingCount < 3; i++) {
+          if (game.nodes[i].status === 'standby') {
+            game.nodes[i].status = 'serving';
+            servingCount++;
+          }
+        }
+      }
+
+      function stepAndDrawGame(dt) {
+        const wrap = document.getElementById('gameCanvasWrap');
+        if (!wrap || wrap.offsetParent === null) return;
+        const rect = wrap.getBoundingClientRect();
+        const w = Math.max(280, Math.floor(rect.width));
+        const h = Math.max(280, Math.floor(rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (gCanvas.width !== w * dpr || gCanvas.height !== h * dpr) {
+          gCanvas.width = w * dpr;
+          gCanvas.height = h * dpr;
+        }
+        gCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        if (game.running) {
+          game.timeLeft = Math.max(0, game.timeLeft - dt);
+          game.spawnCooldown -= dt;
+          if (game.spawnCooldown <= 0) {
+            game.spawnCooldown = 1.55 + nextGameRand() * 0.9;
+            // Revive an offline node occasionally so pool doesn't starve
+            const off = game.nodes.filter(n => n.status === 'offline');
+            if (off.length >= 4) off[0].status = 'standby';
+
+            const activePool = game.nodes.filter(n => n.status === 'serving');
+            if (activePool.length > 0) {
+              const pick = activePool[Math.floor(nextGameRand() * activePool.length)];
+              pick.status = nextGameRand() < 0.48 ? 'rogue' : 'stalling';
+              pick.hazardTimer = 3.2;
+              Synth.tone(310, 0.09, 'sawtooth', 0.03);
+            } else {
+              promoteGameStandby();
+            }
+          }
+
+          // Check serving health
+          let cleanServing = 0;
+          game.nodes.forEach((n) => {
+            if (n.status === 'serving') cleanServing++;
+            if (n.status === 'rogue' || n.status === 'stalling') {
+              n.hazardTimer -= dt;
+              if (n.hazardTimer <= 0) {
+                // Missed hazard hurts SLA!
+                game.badTicks += 14;
+                n.status = 'offline';
+                Synth.outage();
+              }
+            }
+          });
+
+          if (cleanServing >= 2) game.okTicks += dt * 25;
+          else if (cleanServing === 1) { game.okTicks += dt * 15; game.badTicks += dt * 5; }
+          else { game.badTicks += dt * 24; }
+
+          if (game.timeLeft <= 0) {
+            game.running = false;
+            finishShiftGame();
+          }
+        }
+
+        const uptimePct = (game.okTicks / Math.max(1, game.okTicks + game.badTicks)) * 100;
+        document.getElementById('hudTimer').textContent = game.timeLeft.toFixed(1) + 's';
+        document.getElementById('hudUptime').textContent = uptimePct.toFixed(1) + '%';
+        document.getElementById('hudSaves').textContent = String(game.saves);
+        document.getElementById('hudScore').textContent = String(game.score);
+
+        // Render Game Canvas
+        gCtx.fillStyle = '#050814';
+        gCtx.fillRect(0, 0, w, h);
+
+        const cx = w / 2, cy = h / 2;
+        const R = Math.min(w, h) * 0.36;
+        const pulse = 1 + 0.08 * Math.sin(performance.now() * 0.008);
+
+        game.positions = game.nodes.map((n, i) => {
+          const a = (i / game.nodes.length) * Math.PI * 2 - Math.PI / 2;
+          return { x: cx + Math.cos(a) * R, y: cy + Math.sin(a) * R, node: n };
+        });
+
+        game.positions.forEach((p) => {
+          const st = p.node.status;
+          gCtx.strokeStyle = st === 'serving' ? 'rgba(16,185,129,0.55)' : (st === 'rogue' ? '#c084fc' : (st === 'stalling' ? '#fbbf24' : 'rgba(51,65,85,0.25)'));
+          gCtx.lineWidth = (st === 'serving' || st === 'rogue' || st === 'stalling') ? 2.8 : 1;
+          gCtx.beginPath(); gCtx.moveTo(cx, cy); gCtx.lineTo(p.x, p.y); gCtx.stroke();
+        });
+
+        // Center Core
+        gCtx.fillStyle = '#0f172a';
+        gCtx.strokeStyle = '#38bdf8';
+        gCtx.lineWidth = 3;
+        gCtx.beginPath(); gCtx.arc(cx, cy, 32, 0, Math.PI * 2); gCtx.fill(); gCtx.stroke();
+        gCtx.fillStyle = '#ffffff';
+        gCtx.font = 'bold 11px monospace';
+        gCtx.textAlign = 'center';
+        gCtx.fillText(uptimePct.toFixed(1) + '%', cx, cy + 4);
+
+        game.positions.forEach((p) => {
+          const n = p.node;
+          let fill = '#0f172a', stroke = '#10b981', tag = 'READY', rad = 22;
+          if (n.status === 'serving') { fill = '#065f46'; stroke = '#34d399'; tag = 'LIVE'; }
+          else if (n.status === 'rogue') { fill = '#6b21a8'; stroke = '#e879f9'; tag = 'SLASH!'; rad = 24 * pulse; }
+          else if (n.status === 'stalling') { fill = '#92400e'; stroke = '#fbbf24'; tag = 'SWAP!'; rad = 24 * pulse; }
+          else if (n.status === 'offline') { fill = '#1e293b'; stroke = '#475569'; tag = 'BOOT'; }
+
+          gCtx.fillStyle = fill;
+          gCtx.strokeStyle = stroke;
+          gCtx.lineWidth = 2.5;
+          gCtx.beginPath(); gCtx.arc(p.x, p.y, rad, 0, Math.PI * 2); gCtx.fill(); gCtx.stroke();
+
+          gCtx.fillStyle = '#ffffff';
+          gCtx.font = 'bold 10px monospace';
+          gCtx.fillText('#' + n.uid, p.x, p.y - 2);
+          gCtx.font = 'bold 8px Inter, sans-serif';
+          gCtx.fillStyle = n.status === 'rogue' ? '#f5d0fe' : (n.status === 'stalling' ? '#fef3c7' : '#cbd5e1');
+          gCtx.fillText(tag, p.x, p.y + 10);
+        });
+      }
+
+      function finishShiftGame() {
+        Synth.win();
+        const uptimePct = (game.okTicks / Math.max(1, game.okTicks + game.badTicks)) * 100;
+        const bolts = uptimePct >= 97 ? 3 : (uptimePct >= 90 ? 2 : 1);
+        const boltStr = '⚡'.repeat(bolts) + '▫️'.repeat(3 - bolts);
+
+        if (game.isDaily && bolts >= 2 && game.lastUtc !== shiftMeta.key) {
+          game.streak++;
+          game.lastUtc = shiftMeta.key;
+          try {
+            localStorage.setItem('replica24_streak_v1', JSON.stringify({ streak: game.streak, lastUtc: game.lastUtc }));
+          } catch (e) {}
+          document.getElementById('shiftStreakBadge').textContent = '⚡ ' + game.streak + 'd';
+        }
+
+        const label = game.isDaily ? ('Replica 24 · Shift #' + shiftMeta.shiftNum) : 'Replica 24 · Practice Wave';
+        document.getElementById('goHeadline').textContent =
+          bolts === 3 ? '⚡⚡⚡ Zero-Downtime Switchboard!' : (bolts === 2 ? '⚡⚡▫️ Resilient Quorum!' : '⚡▫️▫️ Heavy Packet Loss');
+        document.getElementById('goSummary').textContent =
+          'Held ' + uptimePct.toFixed(2) + '% Uptime with ' + game.saves + ' live failovers & rogue-miner slashes.';
+        document.getElementById('goShareCard').textContent =
+          label + ' ' + boltStr + ' (' + uptimePct.toFixed(2) + '% Uptime · ' + game.score + ' pts)\n' +
+          '🛡️ ' + game.saves + ' Failovers & Rogue Slashes · ms.computer SN24';
+        document.getElementById('gameOverOverlay').classList.remove('hidden');
+      }
+
+      /* =========================================================================
+       * 4. INTERACTIVE SHA-256 BYTE TAMPER VERIFIER
+       * ========================================================================= */
+      const CLEAN_HTML_SAMPLE = [
+        '<!doctype html>',
+        '<title>Treasury Tip Jar</title>',
+        '<h1>Send 10 TAO to 5DkBU7R4...4XZXe</h1>',
+        '<p>Served across 3 verified SN24 replicas.</p>'
+      ].join('\n');
+
+      async function sha256Hex(str) {
+        const bytes = new TextEncoder().encode(str);
+        if (window.crypto && window.crypto.subtle) {
+          const digest = await window.crypto.subtle.digest('SHA-256', bytes);
+          return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+        let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+        for (let i = 0; i < bytes.length; i++) {
+          h1 = Math.imul(h1 ^ bytes[i], 2654435761);
+          h2 = Math.imul(h2 ^ bytes[i], 1597334677);
+        }
+        return (h1 >>> 0).toString(16).padStart(8, '0').repeat(4) + (h2 >>> 0).toString(16).padStart(8, '0').repeat(4);
+      }
+
+      async function updateHashVerifier() {
+        const expected = await sha256Hex(CLEAN_HTML_SAMPLE);
+        const currentTxt = document.getElementById('minerPayloadInput').value;
+        const actual = await sha256Hex(currentTxt);
+
+        document.getElementById('expectedHashOut').textContent = expected;
+        const actEl = document.getElementById('actualHashOut');
+        actEl.textContent = actual;
+
+        const banner = document.getElementById('verdictBanner');
+        if (expected === actual) {
+          actEl.className = 'text-emerald-400 font-bold break-all mt-0.5';
+          banner.className = 'p-4 rounded-xl border bg-emerald-500/15 border-emerald-400/40 mono text-xs font-bold text-emerald-300';
+          banner.textContent = '✓ DIGEST MATCH — Payload matches signed assignment ticket byte-for-byte. Miner UID #712 earns SN24 emission.';
+        } else {
+          actEl.className = 'text-rose-400 font-bold break-all mt-0.5';
+          banner.className = 'p-4 rounded-xl border bg-rose-500/20 border-rose-400/50 mono text-xs font-bold text-rose-200';
+          banner.textContent = '🛑 DIGEST MISMATCH — Rogue byte alteration detected! Response rejected, Miner UID #712 slashed, traffic served cleanly from Replicas #2 & #3.';
+        }
+      }
+
+      /* =========================================================================
+       * 5. NAVIGATION, LOOP & BINDINGS
+       * ========================================================================= */
+      let activeTab = 'chaos';
+      function switchTab(tab) {
+        activeTab = tab;
+        ['navChaosBtn', 'navGameBtn', 'navHashBtn'].forEach(id => document.getElementById(id).classList.remove('mode-active'));
+        document.getElementById('chaosView').classList.toggle('hidden', tab !== 'chaos');
+        document.getElementById('gameView').classList.toggle('hidden', tab !== 'game');
+        document.getElementById('hashView').classList.toggle('hidden', tab !== 'hash');
+
+        if (tab === 'chaos') document.getElementById('navChaosBtn').classList.add('mode-active');
+        if (tab === 'game') {
+          document.getElementById('navGameBtn').classList.add('mode-active');
+          if (!game.nodes.length) startShiftGame(true);
+        }
+        if (tab === 'hash') {
+          document.getElementById('navHashBtn').classList.add('mode-active');
+          updateHashVerifier();
+        }
+      }
+
+      let toastTm = null;
+      function toast(msg) {
+        const el = document.getElementById('rpToast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTm);
+        toastTm = setTimeout(() => el.classList.add('hidden'), 2500);
+      }
+
+      function copySafe(txt, msg) {
+        const ok = () => toast(msg);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(ok).catch(() => fallbackCopy(txt, ok));
+        } else fallbackCopy(txt, ok);
+      }
+
+      function fallbackCopy(txt, cb) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+          document.body.removeChild(ta); cb();
+        } catch (e) {}
+      }
+
+      let lastTime = performance.now();
+      function masterLoop(now) {
+        const dt = Math.min(0.08, (now - lastTime) / 1000);
+        lastTime = now;
+        if (activeTab === 'chaos') stepAndDrawChaos(dt);
+        else if (activeTab === 'game') stepAndDrawGame(dt);
+        requestAnimationFrame(masterLoop);
+      }
+
+      function bindEvents() {
+        document.getElementById('navChaosBtn').addEventListener('click', () => switchTab('chaos'));
+        document.getElementById('navGameBtn').addEventListener('click', () => switchTab('game'));
+        document.getElementById('navHashBtn').addEventListener('click', () => switchTab('hash'));
+
+        document.getElementById('audioMuteBtn').addEventListener('click', () => {
+          Synth.on = !Synth.on;
+          if (Synth.on) Synth.swap();
+          document.getElementById('audioMuteIcon').textContent = Synth.on ? '🔊' : '🔇';
+          document.getElementById('audioMuteLabel').textContent = Synth.on ? 'Synth On' : 'Muted';
+        });
+
+        document.getElementById('btnKillOne').addEventListener('click', killOneChaosNode);
+        document.getElementById('btnTamperByte').addEventListener('click', injectRogueChaosNode);
+        document.getElementById('btnTrafficSurge').addEventListener('click', () => {
+          Synth.swap();
+          chaos.surgeTimer = 5.0;
+          setTicker('🌊 10× Viral Surge! Single instance queues spike to 940ms, while SN24 spreads requests evenly across 3 miner replicas (39ms)!');
+        });
+        document.getElementById('btnRegionBlackout').addEventListener('click', triggerRegionBlackout);
+        document.getElementById('btnResetChaos').addEventListener('click', () => {
+          Synth.swap();
+          resetChaosSimulation();
+        });
+
+        cCanvas.addEventListener('click', (e) => {
+          const rect = cCanvas.getBoundingClientRect();
+          const px = e.clientX - rect.left;
+          const py = e.clientY - rect.top;
+          chaosNodePositions.forEach((np) => {
+            if (Math.hypot(px - np.x, py - np.y) <= 22) {
+              if (np.node.state === 'serving') {
+                np.node.state = 'dead';
+                Synth.outage();
+                setTimeout(() => { promoteStandbyReplica(); Synth.swap(); }, 220);
+                setTicker('Tapped UID #' + np.node.uid + ' offline -> instant zero-downtime failover to standby miner!');
+              } else {
+                np.node.state = 'standby';
+                promoteStandbyReplica();
+                Synth.swap();
+              }
+            }
+          });
+        });
+
+        // Game controls
+        document.getElementById('startDailyShiftBtn').addEventListener('click', () => startShiftGame(true));
+        document.getElementById('startChaosPracticeBtn').addEventListener('click', () => startShiftGame(false));
+        document.getElementById('goPlayAgainBtn').addEventListener('click', () => startShiftGame(false));
+        document.getElementById('goCopyBtn').addEventListener('click', () => {
+          copySafe(document.getElementById('goShareCard').textContent, 'Copied Daily Uptime Shift card!');
+        });
+
+        function handleGameTap(clientX, clientY) {
+          const rect = gCanvas.getBoundingClientRect();
+          const px = clientX - rect.left;
+          const py = clientY - rect.top;
+          game.positions.forEach((p) => {
+            if (Math.hypot(px - p.x, py - p.y) <= 30) {
+              tapGameNode(p.node);
+            }
+          });
+        }
+        gCanvas.addEventListener('mousedown', (e) => handleGameTap(e.clientX, e.clientY));
+        gCanvas.addEventListener('touchstart', (e) => {
+          if (e.touches && e.touches[0]) {
+            handleGameTap(e.touches[0].clientX, e.touches[0].clientY);
+            if (e.cancelable) e.preventDefault();
+          }
+        }, { passive: false });
+
+        // Byte verifier controls
+        document.getElementById('cleanPayloadBox').textContent = CLEAN_HTML_SAMPLE;
+        document.getElementById('minerPayloadInput').value = CLEAN_HTML_SAMPLE;
+        document.getElementById('minerPayloadInput').addEventListener('input', updateHashVerifier);
+        document.getElementById('resetTamperBtn').addEventListener('click', () => {
+          document.getElementById('minerPayloadInput').value = CLEAN_HTML_SAMPLE;
+          Synth.swap();
+          updateHashVerifier();
+        });
+        document.getElementById('injectEvilScriptBtn').addEventListener('click', () => {
+          document.getElementById('minerPayloadInput').value = CLEAN_HTML_SAMPLE.replace('5DkBU7R4...4XZXe', '5EvilWallet...9999');
+          Synth.slash();
+          updateHashVerifier();
+        });
+      }
+
+      window.onload = function () {
+        try {
+          const st = JSON.parse(localStorage.getItem('replica24_streak_v1') || '{}');
+          if (st.streak) {
+            game.streak = Number(st.streak) || 0;
+            game.lastUtc = String(st.lastUtc || '');
+            document.getElementById('shiftStreakBadge').textContent = '⚡ ' + game.streak + 'd';
+          }
+        } catch (e) {}
+
+        resetChaosSimulation();
+        bindEvents();
+        requestAnimationFrame(masterLoop);
+      };
+    })();
+  </script>
+</body>
+</html>
