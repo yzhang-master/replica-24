@@ -11,21 +11,23 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     :root {
-      --space: #060916;
-      --deck: #0c1226;
-      --bevel: #1c284b;
-      --cyan: #38bdf8;
-      --emerald: #10b981;
-      --violet: #a855f7;
-      --coral: #f43f5e;
-      --amber: #f59e0b;
+      --space: #0b0a08;
+      --deck: #14120e;
+      --bevel: #332d22;
+      --cyan: #ffb000;
+      --emerald: #00e599;
+      --violet: #e879f9;
+      --coral: #ff4455;
+      --amber: #ffb000;
     }
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
       padding: 0;
-      background: radial-gradient(circle at 50% 0%, #101938 0%, #060916 70%);
-      color: #f1f5f9;
+      background-color: #0b0a08;
+      background-image:
+        repeating-linear-gradient(0deg, rgba(255, 176, 0, 0.025) 0px, rgba(255, 176, 0, 0.025) 1px, transparent 1px, transparent 4px);
+      color: #f5f2eb;
       font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
@@ -35,14 +37,15 @@
       font-variant-numeric: tabular-nums;
     }
     .orbital-card {
-      background: linear-gradient(180deg, rgba(16, 24, 52, 0.92) 0%, rgba(10, 15, 34, 0.95) 100%);
-      border: 1px solid var(--bevel);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      background: #14120e;
+      border: 2px solid #383124;
+      border-radius: 6px !important;
+      box-shadow: inset 0 1px 0 rgba(255, 176, 0, 0.12), 4px 4px 0 rgba(0, 0, 0, 0.65);
     }
     .mode-active {
-      background: #38bdf8 !important;
-      color: #04101d !important;
-      font-weight: 800 !important;
+      background: #ffb000 !important;
+      color: #0b0a08 !important;
+      font-weight: 900 !important;
     }
     .chaos-btn {
       transition: transform 0.1s ease, border-color 0.14s ease, background-color 0.14s ease;
@@ -60,17 +63,17 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- Top Orbital Switchboard Header -->
-  <header class="sticky top-0 z-30 border-b border-[#1b2748] bg-[#070b1b]/95 backdrop-blur">
+  <header class="sticky top-0 z-30 border-b-2 border-[#383124] bg-[#0f0d0a]/95 backdrop-blur">
     <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-400/40 flex items-center justify-center text-sky-300 font-black mono text-sm">
+        <div class="w-9 h-9 rounded bg-amber-500 text-zinc-950 border-2 border-amber-300 flex items-center justify-center font-black mono text-sm">
           3×
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-none">REPLICA 24</h1>
-            <span class="mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30">
-              SN24 Chaos Lab
+            <h1 class="text-base sm:text-lg font-black tracking-wider text-amber-400 mono leading-none">REPLICA // 24</h1>
+            <span id="livePoolHeaderBadge" class="mono text-[10px] font-extrabold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+              ● LIVE POOL: 769 QUALIFIED · 109 FAILED
             </span>
           </div>
           <p class="text-[11px] text-slate-400 hidden sm:block mt-0.5">Why 3 SHA-256-verified miner replicas stay up when single-region clouds go dark</p>
@@ -140,13 +143,44 @@
         <button id="btnTrafficSurge" type="button" class="chaos-btn px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-xs font-bold text-sky-200">
           🌊 10× Viral Traffic Spike
         </button>
-        <button id="btnRegionBlackout" type="button" class="chaos-btn px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/50 text-xs font-bold text-rose-200">
+        <button id="btnRegionBlackout" type="button" class="chaos-btn px-3 py-1.5 rounded bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/50 text-xs font-bold text-rose-200">
           💥 Region Outage (Kill 2 Nodes)
         </button>
+        <button id="btnInjectRealFail" type="button" class="chaos-btn px-3 py-1.5 rounded bg-orange-500/20 hover:bg-orange-500/30 border border-orange-400/60 text-xs font-bold text-orange-200">
+          ⚠ Inject Real Failed SN24 UID
+        </button>
       </div>
-      <button id="btnResetChaos" type="button" class="px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 text-xs font-semibold text-slate-300">
-        ↻ Reset Both Clouds
-      </button>
+      <div class="flex items-center gap-1.5">
+        <button id="btnRollRealQuorum" type="button" class="px-3 py-1.5 rounded border border-amber-400/50 bg-amber-500/15 hover:bg-amber-500/25 text-xs font-bold text-amber-300 mono">
+          🎲 Roll Live SN24 UIDs
+        </button>
+        <button id="btnResetChaos" type="button" class="px-3 py-1.5 rounded border border-stone-700 bg-stone-900 hover:bg-stone-800 text-xs font-semibold text-stone-300">
+          ↻ Reset Both Clouds
+        </button>
+      </div>
+    </div>
+
+    <!-- Live .ms.computer 3x Edge Quorum Multi-Probe -->
+    <div class="orbital-card p-3 space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="mono text-[10px] font-black px-2 py-0.5 rounded bg-amber-400 text-zinc-950">LIVE EDGE PROBE</span>
+          <span class="text-xs font-bold text-stone-200">Measure Real 3-Sample HTTPS Quorum Latency on Any Live .ms.computer Site</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1 mono text-[11px]">
+          <button type="button" data-probe="https://ms.computer/" class="probe-chip px-2 py-0.5 rounded border border-stone-700 bg-stone-900 hover:border-amber-400 text-amber-300">ms.computer</button>
+          <button type="button" data-probe="https://sn24-command-m0928.ms.computer/" class="probe-chip px-2 py-0.5 rounded border border-stone-700 bg-stone-900 hover:border-amber-400 text-amber-300">sn24-command</button>
+          <button type="button" data-probe="https://studio-24-l0629.ms.computer/" class="probe-chip px-2 py-0.5 rounded border border-stone-700 bg-stone-900 hover:border-amber-400 text-amber-300">studio-24</button>
+        </div>
+      </div>
+      <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+        <input id="probeUrlInput" type="text" value="https://sn24-command-m0928.ms.computer/"
+               class="flex-1 rounded bg-[#0b0a08] border border-[#383124] px-3 py-1.5 mono text-xs text-amber-200 focus:outline-none focus:border-amber-400" />
+        <button id="runEdgeProbeBtn" type="button" class="px-3.5 py-1.5 rounded bg-amber-400 hover:bg-amber-300 text-zinc-950 mono text-xs font-black shrink-0">
+          ⚡ Run 3× Quorum Probe
+        </button>
+      </div>
+      <div id="probeReadout" class="mono text-[11px] text-emerald-300">Ready — click Run 3× Quorum Probe to measure live edge response jitter from your browser.</div>
     </div>
 
     <!-- Split Live Topology Canvas -->
@@ -321,7 +355,66 @@
       /* =========================================================================
        * 2. CHAOS SIMULATOR ENGINE (Left: Single Cloud vs Right: SN24 3-Replica)
        * ========================================================================= */
-      const UID_LABELS = [494, 516, 167, 489, 738, 56, 58, 32, 842, 749, 438, 612];
+      const LIVE_POOL_SEED = {"counts":{"qualified":769,"waiting":137,"failed":109,"vacant":9},"updated_at":"2026-12-06 03:42:07Z","qualifiedSample":[0,1,3,4,7,8,9,11,14,15,16,17,19,20,21,23,24,26,27,29,30,31,33,34,35,37,38,39,40,41,42,43,45,46,47,49,50,51,52,53,54,55,62,63,64,65,66,67],"failedSample":[{"uid":2,"reasons":["CPU / RAM too slow","Network too slow"]},{"uid":5,"reasons":["CPU / RAM too slow","Network too slow"]},{"uid":6,"reasons":["CPU / RAM too slow","Disk check failed","Network too slow"]},{"uid":10,"reasons":["CPU / RAM too slow","Network too slow"]},{"uid":12,"reasons":["CPU / RAM too slow","Disk check failed","Network too slow"]},{"uid":13,"reasons":["CPU / RAM too slow","Disk check failed","Network too slow"]},{"uid":18,"reasons":["CPU / RAM too slow","Network too slow"]},{"uid":22,"reasons":["CPU / RAM too slow","Disk check failed","Network too slow"]},{"uid":25,"reasons":["CPU / RAM too slow","Disk check failed","Network too slow"]},{"uid":28,"reasons":["CPU / RAM too slow","Network too slow"]},{"uid":44,"reasons":["CPU / RAM too slow","Disk check failed","Network too slow"]},{"uid":48,"reasons":["CPU / RAM too slow","Network too slow"]},{"uid":74,"reasons":["CPU / RAM too slow","Network too slow"]},{"uid":76,"reasons":["CPU / RAM too slow","Network too slow"]},{"uid":78,"reasons":["CPU / RAM too slow","Disk check failed","Network too slow"]},{"uid":80,"reasons":["CPU / RAM too slow","Network too slow"]},{"uid":83,"reasons":["CPU / RAM too slow","Disk check failed","Network too slow"]},{"uid":89,"reasons":["CPU / RAM too slow","Disk check failed","Network too slow"]},{"uid":92,"reasons":["CPU / RAM too slow","Network too slow"]},{"uid":119,"reasons":["CPU / RAM too slow","Network too slow"]},{"uid":124,"reasons":["Sandbox runtime (gVisor) check failed","CPU / RAM too slow","Disk check failed","Network too slow"]},{"uid":126,"reasons":["CPU / RAM too slow","Network too slow"]},{"uid":127,"reasons":["Sandbox runtime (gVisor) check failed"]},{"uid":128,"reasons":["CPU / RAM too slow","Network too slow"]},{"uid":144,"reasons":["CPU / RAM too slow","Disk check failed","Network too slow"]},{"uid":156,"reasons":["CPU / RAM too slow","Disk check failed"]},{"uid":164,"reasons":["Sandbox offline","CPU / RAM too slow","Disk check failed","Network too slow"]},{"uid":173,"reasons":["CPU / RAM too slow","Disk check failed","Network too slow"]},{"uid":178,"reasons":["CPU / RAM too slow","Network too slow"]},{"uid":196,"reasons":["Network too slow"]},{"uid":197,"reasons":["CPU / RAM too slow","Network too slow"]},{"uid":201,"reasons":["CPU / RAM too slow","Disk check failed"]},{"uid":204,"reasons":["CPU / RAM too slow","Disk check failed","Network too slow"]},{"uid":213,"reasons":["Sandbox offline"]},{"uid":219,"reasons":["CPU / RAM too slow","Network too slow"]},{"uid":228,"reasons":["CPU / RAM too slow","Disk check failed","Network too slow"]}]};
+      const livePool = {
+        counts: LIVE_POOL_SEED.counts,
+        updatedAt: LIVE_POOL_SEED.updated_at,
+        qualified: LIVE_POOL_SEED.qualifiedSample.slice(),
+        failed: LIVE_POOL_SEED.failedSample.slice(),
+        cursor: 0
+      };
+      let UID_LABELS = livePool.qualified.slice(0, 12);
+
+      async function syncLiveMinerPool() {
+        try {
+          const r = await fetch('https://miner.ms.computer/data.json', { cache: 'no-store' }).catch(function () { return null; });
+          if (r && r.ok) {
+            const d = await r.json();
+            if (d && Array.isArray(d.status) && d.counts) {
+              livePool.counts = d.counts;
+              livePool.updatedAt = d.updated_at || '';
+              const qList = [];
+              d.status.forEach((st, idx) => { if (st === 'qualified') qList.push(idx); });
+              const fList = Object.entries(d.failure_reasons || {}).map(([k, rs]) => ({ uid: Number(k), reasons: rs }));
+              if (qList.length >= 12) livePool.qualified = qList;
+              if (fList.length > 0) livePool.failed = fList;
+              const hb = document.getElementById('livePoolHeaderBadge');
+              if (hb) hb.textContent = '● LIVE SN24: ' + d.counts.qualified + ' QUALIFIED · ' + d.counts.failed + ' FAILED';
+            }
+          }
+        } catch (e) {}
+      }
+
+      function rollFreshLiveQuorum() {
+        const q = livePool.qualified;
+        const picked = [];
+        for (let i = 0; i < 12; i++) {
+          picked.push(q[(livePool.cursor + i * 7) % q.length]);
+        }
+        livePool.cursor = (livePool.cursor + 13) % q.length;
+        UID_LABELS = picked;
+        resetChaosSimulation();
+        setTicker('🎲 Assigned fresh live Qualified SN24 Quorum from miner.ms.computer: Active Replicas UID #' + UID_LABELS[0] + ', #' + UID_LABELS[1] + ', #' + UID_LABELS[2] + '!');
+      }
+
+      function injectRealFailedSn24Node() {
+        Synth.outage();
+        chaos.cloudAlive = false;
+        chaos.cloudRecoveryTimer = 5.0;
+        const failPick = livePool.failed[Math.floor(Math.random() * livePool.failed.length)] || { uid: 6, reasons: ['CPU / RAM too slow', 'Disk check failed'] };
+        const serving = chaos.nodes.filter(n => n.state === 'serving');
+        const slot = serving[0] || chaos.nodes[0];
+        slot.uid = failPick.uid;
+        slot.failReason = (failPick.reasons || []).join(' + ') || 'Benchmark failed';
+        slot.state = 'dead';
+        slot.flash = 1.0;
+        setTimeout(() => {
+          promoteStandbyReplica();
+          Synth.swap();
+        }, 240);
+        const healthyUids = chaos.nodes.filter(n => n.state === 'serving').map(n => '#' + n.uid).join(', ');
+        setTicker('⚠ Real SN24 Failed UID #' + failPick.uid + ' (' + slot.failReason + ') dropped from quorum -> zero-downtime failover onto Qualified UIDs ' + healthyUids + '!');
+      }
 
       const chaos = {
         cloudAlive: true,
@@ -350,7 +443,7 @@
           state: idx < 3 ? 'serving' : 'standby', // 'serving' | 'standby' | 'dead' | 'rogue'
           flash: 0
         }));
-        setTicker('[HEALTHY] Single-Region Cloud and SN24 (3 active replicas: UID #494, #516, #167) both at 100.0% uptime.');
+        setTicker('[HEALTHY] Live SN24 Quorum online — Active Qualified Replicas: UID #' + UID_LABELS[0] + ', UID #' + UID_LABELS[1] + ', UID #' + UID_LABELS[2] + ' (100.0% uptime).');
         updateChaosScoreboard();
       }
 
@@ -481,10 +574,10 @@
         }
 
         // Background + Center Divider
-        cCtx.fillStyle = '#050814';
+        cCtx.fillStyle = '#0b0a08';
         cCtx.fillRect(0, 0, w, h);
         const midX = Math.round(w * 0.40);
-        cCtx.strokeStyle = '#192548';
+        cCtx.strokeStyle = '#383124';
         cCtx.lineWidth = 1.5;
         cCtx.setLineDash([5, 5]);
         cCtx.beginPath(); cCtx.moveTo(midX, 12); cCtx.lineTo(midX, h - 12); cCtx.stroke();
@@ -770,7 +863,7 @@
         document.getElementById('hudScore').textContent = String(game.score);
 
         // Render Game Canvas
-        gCtx.fillStyle = '#050814';
+        gCtx.fillStyle = '#0b0a08';
         gCtx.fillRect(0, 0, w, h);
 
         const cx = w / 2, cy = h / 2;
@@ -968,6 +1061,49 @@
           setTicker('🌊 10× Viral Surge! Single instance queues spike to 940ms, while SN24 spreads requests evenly across 3 miner replicas (39ms)!');
         });
         document.getElementById('btnRegionBlackout').addEventListener('click', triggerRegionBlackout);
+        document.getElementById('btnInjectRealFail').addEventListener('click', injectRealFailedSn24Node);
+        document.getElementById('btnRollRealQuorum').addEventListener('click', () => {
+          Synth.swap();
+          rollFreshLiveQuorum();
+        });
+
+        async function runLiveEdgeProbe() {
+          const out = document.getElementById('probeReadout');
+          let url = document.getElementById('probeUrlInput').value.trim();
+          if (!url) return;
+          if (!url.startsWith('https://')) url = 'https://' + url;
+          out.textContent = '↻ Probing ' + url + ' across 3 sequential HTTPS edge requests…';
+          const samples = [];
+          for (let i = 0; i < 3; i++) {
+            const t0 = performance.now();
+            try {
+              await fetch(url + (url.includes('?') ? '&' : '?') + '_probe=' + Date.now() + '_' + i, { mode: 'no-cors', cache: 'no-store' });
+              samples.push(Math.max(6, Math.round(performance.now() - t0)));
+            } catch (e) {
+              samples.push(null);
+            }
+          }
+          const valid = samples.filter(x => typeof x === 'number');
+          if (valid.length > 0) {
+            const minMs = Math.min.apply(null, valid);
+            const maxMs = Math.max.apply(null, valid);
+            const avgMs = Math.round(valid.reduce((a, b) => a + b, 0) / valid.length);
+            Synth.swap();
+            out.textContent = '✓ ' + valid.length + '/3 Edge Probes OK -> Samples: [' + samples.map(s => s === null ? 'ERR' : (s + 'ms')).join(', ') + '] · Avg: ' + avgMs + 'ms · Jitter: ' + (maxMs - minMs) + 'ms';
+          } else {
+            Synth.outage();
+            out.textContent = '✕ Unreachable from browser (' + url + ') — check HTTPS URL.';
+          }
+        }
+
+        document.getElementById('runEdgeProbeBtn').addEventListener('click', runLiveEdgeProbe);
+        document.querySelectorAll('.probe-chip').forEach((b) => {
+          b.addEventListener('click', () => {
+            document.getElementById('probeUrlInput').value = b.getAttribute('data-probe');
+            runLiveEdgeProbe();
+          });
+        });
+
         document.getElementById('btnResetChaos').addEventListener('click', () => {
           Synth.swap();
           resetChaosSimulation();
@@ -1047,6 +1183,7 @@
 
         resetChaosSimulation();
         bindEvents();
+        syncLiveMinerPool();
         requestAnimationFrame(masterLoop);
       };
     })();
